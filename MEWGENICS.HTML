@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mewgenics Disorder Generator (Offline)</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #0f0f14;
+    color: #eaeaea;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .app {
+    width: 380px;
+    background: #1b1b24;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #7c5cff;
+    color: white;
+    margin-bottom: 12px;
+  }
+
+  .card {
+    background: #262635;
+    padding: 12px;
+    border-radius: 12px;
+    margin-top: 10px;
+  }
+
+  .label {
+    font-size: 12px;
+    opacity: 0.7;
+  }
+
+  .good { color: #6ee7b7; }
+  .bad { color: #fb7185; }
+
+  .disorder {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: #15151d;
+  }
+
+  .name {
+    font-weight: bold;
+    color: #a78bfa;
+  }
+
+  .desc {
+    font-size: 12px;
+    margin-top: 4px;
+    opacity: 0.85;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <h2>🐱 Mewgenics Disorder Generator</h2>
+  <button onclick="generate()">Generate Cat</button>
+
+  <div id="output"></div>
+</div>
+
+<script>
+// -----------------------------
+// Disorders (clearly documented)
+// -----------------------------
+
+const disorders = [
+  { name: "Rabies", weight: 5 },
+  { name: "Boils", weight: 8 },
+  { name: "Depression", weight: 10 },
+  { name: "Broken Limb", weight: 8 },
+  { name: "Wrenched Neck", weight: 8 },
+  { name: "Declawed", weight: 8 },
+  { name: "Head Trauma", weight: 6 },
+  { name: "Tainted Genes", weight: 3 },
+  { name: "Sensory Overload", weight: 2 },
+  { name: "Eternal Youth", weight: 3 },
+  { name: "Deja Vu", weight: 10 },
+  { name: "Necrophage", weight: 5 },
+  { name: "Necrosis", weight: 5 },
+  { name: "Nudist", weight: 6 },
+  { name: "OCD", weight: 7 },
+  { name: "Orange Fetin", weight: 1 },
+  { name: "Osteogenesis Imperfecta", weight: 6 },
+  { name: "Pacifist", weight: 6 },
+  { name: "Paranoia", weight: 7 },
+  { name: "Paraplegic", weight: 6 },
+  { name: "Phony", weight: 7 },
+  { name: "Pica", weight: 7 },
+  { name: "PTSD", weight: 7 },
+  { name: "Pox", weight: 6 },
+  { name: "Primordial Dwarf", weight: 4 },
+  { name: "Psychosis", weight: 5 },
+  { name: "Insomnia", weight: 8 },
+  { name: "Violent Outbursts", weight: 6 }
+];
+
+// -----------------------------
+// Descriptions
+// -----------------------------
+
+const descriptions = {
+  Rabies: "Strength increases over time but behavior becomes aggressive.",
+  Boils: "Damage triggers harmful effects and instability.",
+  Depression: "Reduces overall stats.",
+  "Broken Limb": "No full equipment use but minor defense gain.",
+  "Wrenched Neck": "Locks neck armor but boosts headgear.",
+  Declawed: "No weapons but better survivability.",
+  "Head Trauma": "No head armor and reduced intelligence.",
+  "Tainted Genes": "Random mutations after battles.",
+  "Sensory Overload": "Locks most slots but boosts one massively.",
+  "Eternal Youth": "Stays kitten form with small buffs.",
+  "Deja Vu": "Occasionally cancels actions.",
+  Necrophage: "Eats corpses for healing.",
+  Necrosis: "Damage causes decay.",
+  Nudist: "High dodge but no armor.",
+  OCD: "Must groom or take damage.",
+  "Orange Fetin": "High power but AI control loss chance.",
+  "Osteogenesis Imperfecta": "High thorns but fragile.",
+  Pacifist: "Cannot kill but gains mana.",
+  Paranoia: "Auto-attacks behind.",
+  Paraplegic: "Very limited movement.",
+  Phony: "Full mana start but no regen.",
+  Pica: "Items heal instead of normal effect.",
+  PTSD: "Damage increases power.",
+  Pox: "Poison + skip turns chance.",
+  "Primordial Dwarf": "High durability, low stats.",
+  Psychosis: "Random stat changes.",
+  Insomnia: "No sleep but sleep immunity.",
+  "Violent Outbursts": "Auto attack + self damage."
+};
+
+// -----------------------------
+// RNG helpers
+// -----------------------------
+
+function weightedRandom() {
+  let total = disorders.reduce((a,b)=>a+b.weight,0);
+  let r = Math.random()*total;
+
+  for (let d of disorders) {
+    if (r < d.weight) return d.name;
+    r -= d.weight;
+  }
+  return disorders[0].name;
+}
+
+// 50/50 chance
+function hasDisorder() {
+  return Math.random() < 0.5;
+}
+
+// 90% 1 disorder, 10% 2 disorders
+function disorderCount() {
+  return Math.random() < 0.1 ? 2 : 1;
+}
+
+// -----------------------------
+// Main generator
+// -----------------------------
+
+function generate() {
+  let html = "";
+
+  let has = hasDisorder();
+
+  html += `<div class='card'>
+    <div class='label'>Roll</div>
+    <div class='${has ? "bad" : "good"}'>${has ? "HAS DISORDER" : "NO DISORDER"}</div>
+  </div>`;
+
+  if (!has) {
+    document.getElementById("output").innerHTML = html;
+    return;
+  }
+
+  let count = disorderCount();
+
+  html += `<div class='card'><div class='label'>Count</div><div>${count}</div></div>`;
+
+  let picked = [];
+
+  while (picked.length < count) {
+    let d = weightedRandom();
+    if (!picked.includes(d)) picked.push(d);
+  }
+
+  html += `<div class='card'><div class='label'>Results</div>`;
+
+  for (let name of picked) {
+    html += `
+      <div class='disorder'>
+        <div class='name'>${name}</div>
+        <div class='desc'>${descriptions[name] || "No description available."}</div>
+      </div>
+    `;
+  }
+
+  html += `</div>`;
+
+  document.getElementById("output").innerHTML = html;
+}
+</script>
+
+</body>
+</html>
